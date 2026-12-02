@@ -1940,41 +1940,79 @@ mod tests {
     #[test]
     fn compare_settings_applies_dom_smoothie_candidate_selection_mode(
     ) -> Result<(), Box<dyn std::error::Error>> {
+        use dom_smoothie::{CandidateSelectMode, Config, Readability, TextMode};
+
         let (score_store, dir) = test_store()?;
         let html = "<html><body><main><div><div><div><div><p>Alice was beginning to get very tired of sitting by her sister on the bank.</p></div></div></div><div><div><div><p>So she was considering in her own mind whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies.</p></div></div></div></main></body></html>";
-        let baseline = ExtractorConfig {
-            dom_smoothie: crate::extractor_config::DomSmoothieConfig {
-                candidate_select_mode: "readability".to_string(),
+        // Candidate selection is an upstream heuristic. Both modes can now
+        // recover the full article after the 0.20 common-ancestor fixes.
+        // Compare with independent, explicitly typed upstream configurations
+        // over several candidate budgets, without assuming the heuristics
+        // must always disagree.
+        for n_top_candidates in [2, 3, 5] {
+            let settings = |mode: &str| ExtractorConfig {
+                dom_smoothie: crate::extractor_config::DomSmoothieConfig {
+                    candidate_select_mode: mode.to_string(),
+                    n_top_candidates,
+                    ..Default::default()
+                },
                 ..Default::default()
-            },
-            ..Default::default()
-        };
-        let candidate = ExtractorConfig {
-            dom_smoothie: crate::extractor_config::DomSmoothieConfig {
-                candidate_select_mode: "dom_smoothie".to_string(),
-                ..Default::default()
-            },
-            ..Default::default()
-        };
+            };
+            let reference = |mode| -> Result<String, Box<dyn std::error::Error>> {
+                let mut parser = Readability::new(
+                    html,
+                    None,
+                    Some(Config {
+                        candidate_select_mode: mode,
+                        n_top_candidates,
+                        text_mode: TextMode::Markdown,
+                        ..Default::default()
+                    }),
+                )?;
+                Ok(parser.parse()?.text_content.to_string())
+            };
+            let expected_baseline = reference(CandidateSelectMode::Readability)?;
+            let expected_candidate = reference(CandidateSelectMode::DomSmoothie)?;
+            let baseline = settings("readability");
+            let candidate = settings("dom_smoothie");
+            assert!(matches!(
+                baseline
+                    .dom_smoothie
+                    .clone()
+                    .into_config()
+                    .candidate_select_mode,
+                CandidateSelectMode::Readability
+            ));
+            assert!(matches!(
+                candidate
+                    .dom_smoothie
+                    .clone()
+                    .into_config()
+                    .candidate_select_mode,
+                CandidateSelectMode::DomSmoothie
+            ));
+            let score = compare_single_extractor_settings(
+                &ExecutionPolicy::default(),
+                "https://example.com",
+                html,
+                "dom_smoothie",
+                baseline,
+                candidate,
+                &score_store,
+            )?;
 
-        let score = compare_single_extractor_settings(
-            &ExecutionPolicy::default(),
-            "https://example.com",
-            html,
-            "dom_smoothie",
-            baseline,
-            candidate,
-            &score_store,
-        )?;
-
-        let baseline_output = std::fs::read_to_string(&score.extractor_results[0].output_file)?;
-        let candidate_output = std::fs::read_to_string(&score.extractor_results[1].output_file)?;
-
-        assert!(!baseline_output.contains("Alice was beginning"));
-        assert!(baseline_output.contains("So she was considering"));
-        assert!(candidate_output.contains("Alice was beginning"));
-        assert!(candidate_output.contains("So she was considering"));
-        assert_ne!(baseline_output, candidate_output);
+            let baseline_output = std::fs::read_to_string(&score.extractor_results[0].output_file)?;
+            let candidate_output =
+                std::fs::read_to_string(&score.extractor_results[1].output_file)?;
+            assert_eq!(baseline_output, expected_baseline);
+            assert_eq!(candidate_output, expected_candidate);
+            if n_top_candidates == 5 {
+                for output in [&baseline_output, &candidate_output] {
+                    assert!(output.contains("Alice was beginning"));
+                    assert!(output.contains("So she was considering"));
+                }
+            }
+        }
 
         let _ = std::fs::remove_dir_all(dir);
         Ok(())
