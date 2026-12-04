@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   strict-rust:
-    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@2b473623fa1414d6ae0dff0cb77ed5343ebaed91 # main
+    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@1f797b89299a4f6ebd79ec277af41cae02208b3e # main
     with:
       cargo-args: "--locked --all-targets --all-features"
 
@@ -23,7 +23,7 @@ jobs:
     name: HTML extraction strict merge gate
     needs: [strict-rust]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@0e52acdff6cf89d41d29c4641fcc5d233299c9db # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@8d928612c6aee9678fb1a0334c66f519fc3dec50 # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
