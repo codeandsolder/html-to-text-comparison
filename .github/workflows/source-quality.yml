@@ -14,13 +14,13 @@ permissions:
 
 jobs:
   source-quality:
-    uses: codeandsolder/ci-workflows/.github/workflows/source-quality.yml@c7df3ac2f29d21790afd180fba6c78fc29aed03a # main
+    uses: codeandsolder/ci-workflows/.github/workflows/source-quality.yml@1e56d0136a426d2aff1096e95e66f4aea6ffff50 # main
 
   merge-gate:
     name: HTML extraction source merge gate
     needs: [source-quality]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@c7df3ac2f29d21790afd180fba6c78fc29aed03a # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@1e56d0136a426d2aff1096e95e66f4aea6ffff50 # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
