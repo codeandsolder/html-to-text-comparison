@@ -1543,12 +1543,11 @@ impl ScoreStore {
         for entry in fs::read_dir(&self.dir).map_err(|e| e.to_string())? {
             let entry = entry.map_err(|e| e.to_string())?;
             let path = entry.path();
-            if path.extension().is_some_and(|e| e == "json") {
-                if let Ok(source) = read_to_string(&path) {
-                    if let Ok(score) = serde_json::from_str::<Score>(&source) {
-                        scores.push(score);
-                    }
-                }
+            if path.extension().is_some_and(|e| e == "json")
+                && let Ok(source) = read_to_string(&path)
+                && let Ok(score) = serde_json::from_str::<Score>(&source)
+            {
+                scores.push(score);
             }
         }
         scores.sort_by(|a, b| b.timestamp.cmp(&a.timestamp).then_with(|| b.id.cmp(&a.id)));

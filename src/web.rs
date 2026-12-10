@@ -183,10 +183,10 @@ async fn run_single_extraction(
 
     if let Some(entry) = states.states.get_mut(&payload.extractor) {
         entry.enabled = true;
-        if let Some(config) = &payload.config {
-            if let Err(error) = apply_extractor_config(&payload.extractor, config, entry) {
-                return (StatusCode::BAD_REQUEST, error).into_response();
-            }
+        if let Some(config) = &payload.config
+            && let Err(error) = apply_extractor_config(&payload.extractor, config, entry)
+        {
+            return (StatusCode::BAD_REQUEST, error).into_response();
         }
     }
     let repository = state.score_store.clone();
