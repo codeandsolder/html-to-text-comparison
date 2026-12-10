@@ -1,0 +1,2 @@
+# OpenSSL headers and pkg-config metadata for the existing native-tls dependency.
+libssl-dev
