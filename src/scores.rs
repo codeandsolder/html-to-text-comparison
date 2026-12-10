@@ -9,8 +9,8 @@ use uuid::Uuid;
 
 use crate::acquisition::Acquisition;
 use crate::extractor_config::{
-    ExtractorStates, HtmlToMarkdownGoConfig, MarkdownifyConfig, PercollateConfig,
-    TrafilaturaConfig, TurndownConfig, DEFAULT_SKIP_TAGS,
+    DEFAULT_SKIP_TAGS, ExtractorStates, HtmlToMarkdownGoConfig, MarkdownifyConfig,
+    PercollateConfig, TrafilaturaConfig, TurndownConfig,
 };
 use crate::runner::{ExtractionStatus, Runner};
 use crate::runtime_config::ExecutionPolicy;
@@ -1739,8 +1739,8 @@ mod tests {
     }
 
     #[test]
-    fn orphan_cleanup_preserves_live_runs_and_reaps_old_ones(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn orphan_cleanup_preserves_live_runs_and_reaps_old_ones()
+    -> Result<(), Box<dyn std::error::Error>> {
         let root = tempfile::tempdir()?;
         let repository = ScoreStore::with_retention(root.path().join("scores"), 10)?;
         let id = Uuid::new_v4().to_string();
@@ -1838,7 +1838,8 @@ mod tests {
 
     #[test]
     fn turndown_removes_script_content() -> Result<(), Box<dyn std::error::Error>> {
-        let output = run_turndown(&ExecutionPolicy::default(),
+        let output = run_turndown(
+            &ExecutionPolicy::default(),
             "<html><body><article><p>Body</p></article><script>if(window.foo){bar()}</script></body></html>",
             &TurndownConfig::default(),
             &["script", "style", "noscript"],
@@ -1851,8 +1852,8 @@ mod tests {
     }
 
     #[test]
-    fn compare_settings_applies_percollate_markdown_options(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn compare_settings_applies_percollate_markdown_options()
+    -> Result<(), Box<dyn std::error::Error>> {
         let (score_store, dir) = test_store()?;
         let html = "<html><body><pre><code>code</code></pre><hr><p>Body</p></body></html>";
         let baseline = ExtractorConfig {
@@ -1896,8 +1897,8 @@ mod tests {
     }
 
     #[test]
-    fn compare_settings_applies_trafilatura_metadata_option(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn compare_settings_applies_trafilatura_metadata_option()
+    -> Result<(), Box<dyn std::error::Error>> {
         let (score_store, dir) = test_store()?;
         let html = "<html><head><title>Title</title></head><body><article><p>Body</p></article></body></html>";
         let baseline = ExtractorConfig {
@@ -1938,8 +1939,8 @@ mod tests {
 
     #[cfg(feature = "dom_smoothie")]
     #[test]
-    fn compare_settings_applies_dom_smoothie_candidate_selection_mode(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn compare_settings_applies_dom_smoothie_candidate_selection_mode()
+    -> Result<(), Box<dyn std::error::Error>> {
         use dom_smoothie::{CandidateSelectMode, Config, Readability, TextMode};
 
         let (score_store, dir) = test_store()?;
@@ -2020,8 +2021,8 @@ mod tests {
 
     #[cfg(feature = "dom_smoothie")]
     #[test]
-    fn preview_dom_smoothie_disable_json_ld_does_not_change_text_output(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn preview_dom_smoothie_disable_json_ld_does_not_change_text_output()
+    -> Result<(), Box<dyn std::error::Error>> {
         let html = "<html><head><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"url\":\"https://example.com/from-json-ld\",\"headline\":\"JSON-LD headline\"}</script></head><body><article><p>Visible article body.</p></article></body></html>";
         let baseline = preview_single_extractor_settings(
             &ExecutionPolicy::default(),
@@ -2057,8 +2058,8 @@ mod tests {
 
     #[cfg(feature = "dom_smoothie")]
     #[test]
-    fn preview_dom_smoothie_class_preservation_does_not_change_text_output(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn preview_dom_smoothie_class_preservation_does_not_change_text_output()
+    -> Result<(), Box<dyn std::error::Error>> {
         let html = "<html><body><article><div class=\"keep-me drop-me\"><p>Visible article body.</p></div></article></body></html>";
         let baseline = preview_single_extractor_settings(
             &ExecutionPolicy::default(),
@@ -2162,9 +2163,11 @@ mod tests {
             fs::read_to_string(directory.path().join("source.html"))?,
             html
         );
-        assert!(fs::read_dir(directory.path())?
-            .filter_map(Result::ok)
-            .all(|entry| !entry.file_type().is_ok_and(|kind| kind.is_dir())));
+        assert!(
+            fs::read_dir(directory.path())?
+                .filter_map(Result::ok)
+                .all(|entry| !entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        );
         Ok(())
     }
 
@@ -2192,8 +2195,8 @@ mod tests {
     }
 
     #[test]
-    fn resiliparse_excludes_navigation_without_another_acquisition(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn resiliparse_excludes_navigation_without_another_acquisition()
+    -> Result<(), Box<dyn std::error::Error>> {
         let html = include_str!("../fixtures/article-with-navigation.html");
         let output = run_resiliparse(
             &ExecutionPolicy::default(),
@@ -2297,8 +2300,8 @@ print('isolated')
     }
 
     #[test]
-    fn unprovisioned_python_snapshot_fails_without_fallback(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn unprovisioned_python_snapshot_fails_without_fallback()
+    -> Result<(), Box<dyn std::error::Error>> {
         let assets = tempfile::tempdir()?;
         let policy = ExecutionPolicy {
             extractor_assets: assets.path().to_owned(),
@@ -2391,8 +2394,8 @@ process.stdout.write(kind + ':' + (url ?? 'no-url'));
     }
 
     #[test]
-    fn build_markdownify_config_json_rejects_conflicting_tag_filters(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn build_markdownify_config_json_rejects_conflicting_tag_filters()
+    -> Result<(), Box<dyn std::error::Error>> {
         let Err(error) = build_markdownify_config_json(&MarkdownifyConfig {
             strip: vec!["a".to_string()],
             convert: vec!["p".to_string()],
@@ -2406,8 +2409,8 @@ process.stdout.write(kind + ':' + (url ?? 'no-url'));
     }
 
     #[test]
-    fn build_markdownify_config_json_normalizes_optional_fields(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn build_markdownify_config_json_normalizes_optional_fields()
+    -> Result<(), Box<dyn std::error::Error>> {
         let payload = build_markdownify_config_json(&MarkdownifyConfig {
             strip: vec![" a ".to_string(), String::new()],
             heading_style: "SETEXT".to_string(),
@@ -2435,8 +2438,8 @@ process.stdout.write(kind + ':' + (url ?? 'no-url'));
     }
 
     #[test]
-    fn build_html_to_markdown_go_args_respects_domain_and_plugins(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn build_html_to_markdown_go_args_respects_domain_and_plugins()
+    -> Result<(), Box<dyn std::error::Error>> {
         let url = url::Url::parse("https://example.com/path")?;
         let args = build_html_to_markdown_go_args(
             &url,

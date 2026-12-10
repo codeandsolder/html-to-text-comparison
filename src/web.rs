@@ -3,11 +3,11 @@ use crate::extractor_config::{ExtractorState, ExtractorStates};
 use crate::runtime_config::{ExecutionPolicy, ServerConfig};
 use crate::scores::ScoreStore;
 use axum::{
+    Json, Router,
     extract::{Path, State},
     http::StatusCode,
     response::{Html, IntoResponse, Response},
     routing::{delete, get, patch, post},
-    Json, Router,
 };
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -606,19 +606,21 @@ mod tests {
     fn apply_extractor_config_accepts_nested_payloads() {
         let mut state = ExtractorState::default();
 
-        assert!(apply_extractor_config(
-            "htmd",
-            &serde_json::json!({
-                "skip_tags": [],
-                "htmd": {
-                    "heading_style": "setex",
-                    "hr_style": "dashes",
-                    "preformatted_code": true
-                }
-            }),
-            &mut state,
-        )
-        .is_ok());
+        assert!(
+            apply_extractor_config(
+                "htmd",
+                &serde_json::json!({
+                    "skip_tags": [],
+                    "htmd": {
+                        "heading_style": "setex",
+                        "hr_style": "dashes",
+                        "preformatted_code": true
+                    }
+                }),
+                &mut state,
+            )
+            .is_ok()
+        );
 
         assert_eq!(state.config.htmd.heading_style, "setex");
         assert_eq!(state.config.htmd.hr_style, "dashes");
@@ -629,19 +631,23 @@ mod tests {
     fn invalid_extractor_configuration_is_rejected_without_mutation() {
         let mut state = ExtractorState::default();
         let before = serde_json::to_value(&state.config).ok();
-        assert!(apply_extractor_config(
-            "htmd",
-            &serde_json::json!({"ul_bullet_spacing": "not a number"}),
-            &mut state,
-        )
-        .is_err());
+        assert!(
+            apply_extractor_config(
+                "htmd",
+                &serde_json::json!({"ul_bullet_spacing": "not a number"}),
+                &mut state,
+            )
+            .is_err()
+        );
         assert_eq!(serde_json::to_value(&state.config).ok(), before);
-        assert!(apply_extractor_config(
-            "htmd",
-            &serde_json::json!({"timeout_ms": 900_001}),
-            &mut state,
-        )
-        .is_err());
+        assert!(
+            apply_extractor_config(
+                "htmd",
+                &serde_json::json!({"timeout_ms": 900_001}),
+                &mut state,
+            )
+            .is_err()
+        );
         assert!(
             apply_extractor_config("mdka", &serde_json::json!({"mode": "strict"}), &mut state,)
                 .is_err()
@@ -674,8 +680,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn admission_is_bounded_and_cancellation_keeps_active_slot(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    async fn admission_is_bounded_and_cancellation_keeps_active_slot()
+    -> Result<(), Box<dyn std::error::Error>> {
         let temp = tempfile::tempdir()?;
         let state = AppState {
             score_store: ScoreStore::with_retention(temp.path().join("scores"), 8)?,
@@ -710,8 +716,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn saturated_server_rejects_new_run_before_network_io(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    async fn saturated_server_rejects_new_run_before_network_io()
+    -> Result<(), Box<dyn std::error::Error>> {
         let temp = tempfile::tempdir()?;
         let state = AppState {
             score_store: ScoreStore::with_retention(temp.path().join("scores"), 8)?,
@@ -751,12 +757,14 @@ mod tests {
         .await
         .into_response();
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
-        assert!(!state
-            .extractor_states
-            .read()
-            .await
-            .states
-            .contains_key("unregistered"));
+        assert!(
+            !state
+                .extractor_states
+                .read()
+                .await
+                .states
+                .contains_key("unregistered")
+        );
         Ok(())
     }
 
@@ -764,15 +772,17 @@ mod tests {
     fn apply_extractor_config_accepts_direct_payloads() {
         let mut state = ExtractorState::default();
 
-        assert!(apply_extractor_config(
-            "htmd",
-            &serde_json::json!({
-                "skip_tags": ["nav", "aside"],
-                "heading_style": "setex"
-            }),
-            &mut state,
-        )
-        .is_ok());
+        assert!(
+            apply_extractor_config(
+                "htmd",
+                &serde_json::json!({
+                    "skip_tags": ["nav", "aside"],
+                    "heading_style": "setex"
+                }),
+                &mut state,
+            )
+            .is_ok()
+        );
 
         assert_eq!(state.config.htmd.heading_style, "setex");
         assert_eq!(state.config.htmd.skip_tags, vec!["nav", "aside"]);

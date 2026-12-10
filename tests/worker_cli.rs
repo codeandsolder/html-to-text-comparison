@@ -36,8 +36,8 @@ fn http_capture_is_acquired_once_for_extraction() -> Result<(), Box<dyn std::err
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
         Arc,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     };
     use std::thread;
     use std::time::Duration;
@@ -93,8 +93,8 @@ fn http_capture_is_acquired_once_for_extraction() -> Result<(), Box<dyn std::err
 }
 
 #[test]
-fn node_snapshot_parsers_run_through_real_worker_without_fetching(
-) -> Result<(), Box<dyn std::error::Error>> {
+fn node_snapshot_parsers_run_through_real_worker_without_fetching()
+-> Result<(), Box<dyn std::error::Error>> {
     let workspace = tempfile::tempdir()?;
     let source = workspace.path().join("fixture.html");
     let article = "An immutable HTML snapshot is shared across all converters. ".repeat(24);
@@ -128,8 +128,8 @@ fn node_snapshot_parsers_run_through_real_worker_without_fetching(
 }
 
 #[test]
-fn http_acquisition_rejects_oversized_response_before_extraction(
-) -> Result<(), Box<dyn std::error::Error>> {
+fn http_acquisition_rejects_oversized_response_before_extraction()
+-> Result<(), Box<dyn std::error::Error>> {
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::thread;
@@ -209,8 +209,8 @@ fn http_acquisition_decodes_declared_non_utf8_charset() -> Result<(), Box<dyn st
 }
 
 #[test]
-fn oversized_native_and_external_outputs_are_explicit_failures(
-) -> Result<(), Box<dyn std::error::Error>> {
+fn oversized_native_and_external_outputs_are_explicit_failures()
+-> Result<(), Box<dyn std::error::Error>> {
     let workspace = tempfile::tempdir()?;
     let source = workspace.path().join("long.html");
     fs::write(
@@ -252,8 +252,8 @@ fn oversized_native_and_external_outputs_are_explicit_failures(
 }
 
 #[test]
-fn offline_snapshot_accepts_original_url_and_rejects_invalid_scheme(
-) -> Result<(), Box<dyn std::error::Error>> {
+fn offline_snapshot_accepts_original_url_and_rejects_invalid_scheme()
+-> Result<(), Box<dyn std::error::Error>> {
     let root = tempfile::tempdir()?;
     let source = root.path().join("snapshot.html");
     fs::write(
@@ -303,8 +303,10 @@ fn offline_snapshot_accepts_original_url_and_rejects_invalid_scheme(
         .current_dir(root.path())
         .output()?;
     assert!(!url_input.status.success());
-    assert!(String::from_utf8_lossy(&url_input.stderr)
-        .contains("only applies to a local HTML snapshot"));
+    assert!(
+        String::from_utf8_lossy(&url_input.stderr)
+            .contains("only applies to a local HTML snapshot")
+    );
     Ok(())
 }
 
