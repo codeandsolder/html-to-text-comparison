@@ -16,7 +16,7 @@ permissions:
 jobs:
   rust:
     name: Rust
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@11b02be520139906ced4ca6b7328a0ccbf4c84b8 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@309b4c9d44fc09404e7413e90941f02c371246de # main
     with:
       timeout-minutes: 45
       uv-version: "0.13.9"
@@ -54,7 +54,7 @@ jobs:
   e2m-integration:
     if: ${{ startsWith(github.ref, 'refs/tags/') }}
     name: E2M heavyweight integration (release tier)
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@11b02be520139906ced4ca6b7328a0ccbf4c84b8 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@309b4c9d44fc09404e7413e90941f02c371246de # main
     with:
       validation-tier: "release"
       timeout-minutes: 45
@@ -82,7 +82,7 @@ jobs:
     name: HTML extraction CI merge gate
     needs: [rust, e2m-integration]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@11b02be520139906ced4ca6b7328a0ccbf4c84b8 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@309b4c9d44fc09404e7413e90941f02c371246de # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
