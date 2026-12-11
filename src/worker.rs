@@ -454,8 +454,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn worker_ipc_references_one_shared_snapshot_without_embedding_html(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn worker_ipc_references_one_shared_snapshot_without_embedding_html()
+    -> Result<(), Box<dyn std::error::Error>> {
         let directory = tempfile::tempdir()?;
         let source = directory.path().join("source.html");
         let html = format!("<html><p>{}</p></html>", "PAYLOAD_SENTINEL_".repeat(65536));
@@ -507,8 +507,8 @@ mod tests {
     }
 
     #[test]
-    fn worker_snapshot_path_cannot_escape_owned_run_directory(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn worker_snapshot_path_cannot_escape_owned_run_directory()
+    -> Result<(), Box<dyn std::error::Error>> {
         let owned = tempfile::tempdir()?;
         let other = tempfile::tempdir()?;
         let other_source = other.path().join("source.html");

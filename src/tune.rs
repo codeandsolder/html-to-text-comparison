@@ -15,7 +15,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tokio::sync::{Mutex, RwLock, Semaphore};
 
@@ -752,9 +752,11 @@ mod tests {
                 .get("disable_json_ld")
                 .is_some()
         );
-        assert!(config_group(&defaults.states["resiliparse"], "resiliparse")
-            .get("links")
-            .is_some());
+        assert!(
+            config_group(&defaults.states["resiliparse"], "resiliparse")
+                .get("links")
+                .is_some()
+        );
         assert!(
             config_group(&defaults.states["node-html-markdown"], "node-html-markdown")
                 .get("use_link_reference_definitions")
