@@ -729,9 +729,9 @@ dependencies = [
 
 [[package]]
 name = "fast_html2md"
-version = "0.0.68"
+version = "0.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "048eca28a187abe46954aa00aa7149c6060cc97c3984d2b82f11c5cc45887a89"
+checksum = "00ea02c7f744d907b1e8562bd57a1d1d3d29a61a7a9aa43fdf20d26bec73ab6d"
 dependencies = [
  "auto_encoder",
  "lazy_static",
