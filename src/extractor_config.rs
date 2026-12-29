@@ -874,12 +874,14 @@ mod tests {
         assert!(options.drop_interactive_shell);
         assert!(options.emphasis_from_style);
         assert!(options.backslash_hard_breaks);
-        assert!(MdkaConfig {
-            mode: "strict".to_string(),
-            ..Default::default()
-        }
-        .into_conversion_options()
-        .is_err());
+        assert!(
+            MdkaConfig {
+                mode: "strict".to_string(),
+                ..Default::default()
+            }
+            .into_conversion_options()
+            .is_err()
+        );
         Ok(())
     }
 }

@@ -426,8 +426,8 @@ mod tests {
     }
 
     #[test]
-    fn classify_candidate_tier_prefers_same_prefix_before_same_origin(
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    fn classify_candidate_tier_prefers_same_prefix_before_same_origin()
+    -> Result<(), Box<dyn std::error::Error>> {
         let target = Url::parse("https://example.com/docs/api/page.html")?;
         let prefix = parent_path_prefix(&target);
 

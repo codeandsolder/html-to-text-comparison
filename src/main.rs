@@ -72,8 +72,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn print_usage(program: &str) {
     eprintln!("Usage:");
     eprintln!("  {program} [--config FILE] <url_or_file>     Run all extractors");
-    eprintln!("  {program} [--config FILE] --extractor NAME [--base-url URL] <url_or_file>     Run one extractor");
-    eprintln!("  {program} [--config FILE] --acquire {{http|lightpanda|cloakbrowser}} [--extractor NAME] <url>     One acquisition");
+    eprintln!(
+        "  {program} [--config FILE] --extractor NAME [--base-url URL] <url_or_file>     Run one extractor"
+    );
+    eprintln!(
+        "  {program} [--config FILE] --acquire {{http|lightpanda|cloakbrowser}} [--extractor NAME] <url>     One acquisition"
+    );
     eprintln!("  {program} [--config FILE] --server     Start web server");
     eprintln!("  {program} --config FILE --tune-server     Start settings tuner");
 }
@@ -145,7 +149,9 @@ fn run_cli(
     }
 
     println!("{}", runner.into_table());
-    println!("Remember to check the output files to make sure they have parsed the information you expect!");
+    println!(
+        "Remember to check the output files to make sure they have parsed the information you expect!"
+    );
     Ok(())
 }
 
@@ -187,7 +193,7 @@ fn parse_cli_args(arguments: &[String]) -> Result<CliArgs, Box<dyn std::error::E
                 };
             }
             other if other.starts_with('-') => {
-                return Err(format!("unknown option: {other}").into())
+                return Err(format!("unknown option: {other}").into());
             }
             other if input.is_none() => input = Some(other.to_string()),
             _ => return Err("only one page or file can be acquired per run".into()),
